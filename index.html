@@ -1,31 +1,117 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AKEOME.ai 2027</title>
 <meta name="robots" content="noindex">
-<title>こうき&amp;みわ AR</title>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<meta name="claude:search" content="2027年の新年あいさつのランディングページ。AI風の派手なデザインで、光る背景と粒子が動く。ボタンを押すと花火が上がり、初夢おみくじを引ける。">
 <style>
-html,body{margin:0;background:#fdf6e9;font-family:sans-serif}
-model-viewer{display:block;width:100vw;height:100vh;height:100dvh}
-#cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fdf6e9;z-index:1}
-.btn{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);z-index:2;padding:16px 32px;font-size:18px;font-weight:bold;color:#fff;background:#c22b24;border:0;border-radius:40px;white-space:nowrap}
+:root{--bg:#05030f;--tx:#f4f1ff;--mu:#a9a3c9;--a:#8b5cf6;--b:#22d3ee;--c:#f472b6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7;overflow-x:hidden}
+section{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:64px 20px;text-align:center}
+.g{background:linear-gradient(100deg,var(--b),var(--a),var(--c),var(--b));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<model-viewer src="model.glb" alt="こうき&amp;みわの立体飾り" loading="eager" reveal="auto" ar ar-modes="webxr scene-viewer quick-look" camera-controls camera-orbit="0deg 70deg auto" shadow-intensity="1">
-  <img id="cover" src="cover.jpg" alt="こうき&amp;みわ">
-  <button class="btn" slot="ar-button">ARで見る</button>
-  <button class="btn" id="view3d" hidden>3Dで見る</button>
-</model-viewer>
-<script type="module">
-const mv = document.querySelector('model-viewer');
-const view3d = document.getElementById('view3d');
-view3d.onclick = () => { document.getElementById('cover').remove(); view3d.remove(); };
-await customElements.whenDefined('model-viewer');
-const check = () => { if (!mv.canActivateAR) view3d.hidden = false; };
-if (mv.loaded) check(); else mv.addEventListener('load', check, { once: true });
+<style>
+.orb{position:fixed;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.33;animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(20vw,15vh) scale(1.2)}}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(#000,transparent 75%);-webkit-mask-image:radial-gradient(#000,transparent 75%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px}
+.badge{border:1px solid #ffffff30;background:#ffffff0d;border-radius:99px;padding:6px 18px;font-size:13px;backdrop-filter:blur(10px)}
+h1{font-size:clamp(40px,11vw,96px);line-height:1.2;font-weight:900;letter-spacing:-.02em}
+h1 span{display:block}
+.year{font-size:clamp(16px,4vw,22px);letter-spacing:.5em;color:var(--mu)}
+.btn{font:inherit;font-weight:700;color:#fff;border:0;border-radius:99px;padding:16px 34px;cursor:pointer;background:linear-gradient(90deg,var(--a),var(--c));box-shadow:0 0 40px #8b5cf6aa;transition:transform .2s}
+.btn:hover{transform:scale(1.06)}
+</style>
+<div class="orb" style="background:var(--a);top:-20vmax;left:-20vmax"></div>
+<div class="orb" style="background:var(--b);bottom:-25vmax;right:-20vmax;animation-delay:-7s"></div>
+<canvas id="fx"></canvas>
+<section class="hero">
+  <div class="badge">✨ Powered by Next-Gen お正月 Intelligence</div>
+  <h1><span class="g">新年あけまして</span><span class="g">おめでとう！</span></h1>
+  <p class="year">2027 ／ 令和九年 ／ 丁未 🐑</p>
+  <p>あなたの一年を、<b>次のレベル</b>へ。<br>シームレスで、革新的で、もふもふな未来がここに。</p>
+  <button class="btn" id="boom" disabled>⏳ 新年を読み込み中…</button>
+</section>
+<style>
+model-viewer{width:100%;height:60vh;border-radius:24px;background:#ffffff14;margin-top:24px}
+.btn:disabled{opacity:.6;cursor:wait}
+</style>
+<section id="viewer">
+  <h2><span class="g">3Dプレビュー</span></h2>
+  <p>ARに対応していない端末では、ここで回して楽しめます。</p>
+  <model-viewer id="mv" src="model.glb" alt="こうき&amp;みわの新年飾り" loading="eager" ar ar-modes="webxr scene-viewer quick-look" camera-controls camera-orbit="0deg 70deg auto" shadow-intensity="1"><span slot="ar-button"></span></model-viewer>
+</section>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:30px}
+.card{padding:28px 22px;border-radius:24px;background:linear-gradient(160deg,#ffffff14,#ffffff05);border:1px solid #ffffff22;backdrop-filter:blur(14px);text-align:left;transition:.3s}
+.card:hover{transform:translateY(-8px);box-shadow:0 20px 60px #8b5cf655}
+.card i{font-style:normal;font-size:36px}
+.card p{color:var(--mu);font-size:14px}
+h2{font-size:clamp(26px,6vw,44px);line-height:1.35}
+</style>
+<section>
+  <h2>ただの新年じゃない。<br><span class="g">新年 2.0</span></h2>
+  <div class="grid">
+    <div class="card"><i>🧠</i><h3>AI初詣エンジン</h3><p>願いごとを瞬時に最適化。お賽銭のご縁を最大化します（体感）。</p></div>
+    <div class="card"><i>⚡</i><h3>超高速おせち</h3><p>黒豆から伊達巻まで、ゼロレイテンシで心に展開。</p></div>
+    <div class="card"><i>🔮</i><h3>予測型こたつ</h3><p>あなたが出たくなくなる未来を、99.9%の精度で予見。</p></div>
+  </div>
+</section>
+<style>
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:40px}
+.stats b{display:block;font-size:52px;line-height:1.2}
+.stats small,.note{color:var(--mu);font-size:12px}
+</style>
+<section>
+  <div class="stats">
+    <div><b class="g">10x</b><small>お正月気分</small></div>
+    <div><b class="g">∞</b><small>おもちの可能性</small></div>
+    <div><b class="g">0</b><small>仕事始めの実感</small></div>
+  </div>
+  <p class="note">※数値はすべてジョークです</p>
+</section>
+<style>
+#result{font-size:clamp(34px,9vw,64px);font-weight:900;min-height:1.7em;margin-top:18px}
+footer{position:relative;z-index:1;text-align:center;color:var(--mu);font-size:13px;padding:40px 20px}
+</style>
+<section>
+  <h2>生成AI風 <span class="g">初夢おみくじ</span></h2>
+  <p>高度な乱数があなたの運勢を推論します。</p>
+  <div id="result" class="g" aria-live="polite">？？？</div>
+  <p id="msg">　</p>
+  <button class="btn" id="draw">✨ 運勢を生成する</button>
+</section>
+<footer>今年もよろしくお願いいたします 🎍<br>© 2027 AKEOME.ai</footer>
+<script>
+const cv=document.getElementById('fx'),x=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H;const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};size();addEventListener('resize',size);
+const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),v:Math.random()*.0006+.0002,r:Math.random()*1.8+.4}));
+let sparks=[];
+function burst(px,py){const h=Math.random()*360;for(let i=0;i<90;i++){const a=Math.random()*7,s=Math.random()*6+1;sparks.push({x:px,y:py,dx:Math.cos(a)*s,dy:Math.sin(a)*s,l:1,h:h+Math.random()*50})}}
+function loop(){x.clearRect(0,0,W,H);x.fillStyle='#ffffffaa';
+ for(const s of stars){s.y-=s.v;if(s.y<0)s.y=1;x.beginPath();x.arc(s.x*W,s.y*H,s.r,0,7);x.fill()}
+ for(const p of sparks){p.x+=p.dx;p.y+=p.dy;p.dy+=.07;p.dx*=.98;p.l-=.014;x.fillStyle=`hsla(${p.h},100%,68%,${p.l})`;x.beginPath();x.arc(p.x,p.y,2.5,0,7);x.fill()}
+ sparks=sparks.filter(p=>p.l>0);if(!still)requestAnimationFrame(loop)}
+loop();
+const show=()=>{if(!still)for(let i=0;i<5;i++)setTimeout(()=>burst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.4)),i*220)};
+const boom=document.getElementById('boom'),mv=document.getElementById('mv');
+const ready=()=>{boom.disabled=false;boom.textContent='🚀 新年を起動する'};
+mv.addEventListener('load',ready);
+if(mv.loaded)ready();
+mv.addEventListener('error',()=>{boom.textContent='読み込みに失敗しました。再読み込みしてください'});
+boom.onclick=()=>{show();if(mv.canActivateAR)mv.activateAR();else document.getElementById('viewer').scrollIntoView({behavior:'smooth'})};
+const luck=[['大吉','シナジーが爆発する一年です。'],['超吉','あなたの可能性はスケーラブルです。'],['中吉','小さなアップデートが大きな幸せに。'],['小吉','まずは休息をデプロイしましょう。'],['もち吉','おもちとの相性が最適化されました。']];
+document.getElementById('draw').onclick=()=>{const r=document.getElementById('result'),m=document.getElementById('msg');m.textContent='推論中…';let n=0;const t=setInterval(()=>{r.textContent=luck[n++%5][0];if(n>14){clearInterval(t);const l=luck[Math.random()*5|0];r.textContent=l[0];m.textContent=l[1];if(l[0].includes('大')||l[0].includes('超'))show()}},80)};
 </script>
 </body>
 </html>
